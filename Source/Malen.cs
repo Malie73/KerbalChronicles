@@ -47,38 +47,82 @@ namespace KerbalChronicles
             catch (Exception e) { Debug.LogWarning("[KerbalChronicles] Flaggenfarbe: " + e.Message); return Color.gray; }
             finally { RenderTexture.active = alt; RenderTexture.ReleaseTemporary(rt); if (k != null) UnityEngine.Object.Destroy(k); }
         }
-        // Gemalte Kulisse fuer Fluege ohne Foto: Himmel, Weltraum oder fremde Oberflaeche.
-        public static Texture2D Kulisse(Art art, int spielart, Color boden)
+        // Mittlere Farbe einer Welt, aus der Karte, die KSP fuer die Ansicht aus der Ferne benutzt. Klappt auch bei Planetenmods.
+        static readonly Dictionary<string, Color> weltfarben = new Dictionary<string, Color>();
+        static Color Weltfarbe(CelestialBody k)
         {
-            bool fern = art == Art.Fern || art == Art.FernBemannt; string key = "kulisse" + (fern ? "f" + boden : art.ToString()) + spielart; Texture2D t; if (lager.TryGetValue(key, out t) && t != null) return t;
-            const int W = 640, Ho = 360; var p = new Color32[W * Ho]; var z = new System.Random(spielart * 97 + 13); float o = spielart * 17.3f; Color b0 = Color.Lerp(new Color(.52f, .52f, .54f), boden, .3f); b0.a = 1;
+            Color c; if (weltfarben.TryGetValue(k.bodyName, out c)) return c; c = k.orbitDriver != null ? k.orbitDriver.orbitColor : Color.gray; c = Color.Lerp(new Color(.52f, .52f, .54f), c, .35f); Texture t = null;
+            try { var r = k.scaledBody != null ? k.scaledBody.GetComponent<Renderer>() : null; var m = r != null ? r.sharedMaterial : null; if (m != null && m.HasProperty("_MainTex")) t = m.GetTexture("_MainTex"); } catch (Exception) { }
+            if (t != null)
+            {
+                var rt = RenderTexture.GetTemporary(32, 16, 0, RenderTextureFormat.ARGB32); var alt = RenderTexture.active; Texture2D q = null;
+                try { Graphics.Blit(t, rt); RenderTexture.active = rt; q = new Texture2D(32, 16, TextureFormat.RGBA32, false); q.ReadPixels(new Rect(0, 0, 32, 16), 0, 0); q.Apply(); float R = 0, G = 0, B = 0; var p = q.GetPixels(); foreach (var x in p) { R += x.r; G += x.g; B += x.b; } var d = new Color(R / p.Length, G / p.Length, B / p.Length); if (d.maxColorComponent > .06f) c = d; }
+                catch (Exception e) { Debug.LogWarning("[KerbalChronicles] Weltfarbe " + k.bodyName + ": " + e.Message); }
+                finally { RenderTexture.active = alt; RenderTexture.ReleaseTemporary(rt); if (q != null) UnityEngine.Object.Destroy(q); }
+            }
+            // Gasriesen wie Jool haben nur eine graue Karte und werden erst beim Zeichnen gefaerbt: Farbe der Atmosphaere nehmen.
+            if (!k.hasSolidSurface) { float h, q, v; Color.RGBToHSV(c, out h, out q, out v); if (q < .15f) { Color.RGBToHSV(k.atmosphericAmbientColor, out h, out q, out v); if (q < .08f && k.orbitDriver != null) Color.RGBToHSV(k.orbitDriver.orbitColor, out h, out q, out v); c = Color.HSVToRGB(h, Mathf.Min(q, .55f), .62f); } }
+            c.a = 1; return weltfarben[k.bodyName] = c;
+        }
+        static Color Hell(Color c, float wert) { float h, q, v; Color.RGBToHSV(c, out h, out q, out v); return Color.HSVToRGB(h, q, wert); }
+        static Color Himmel(CelestialBody k) { Color a = k.atmosphericAmbientColor; float h, q, v; Color.RGBToHSV(a, out h, out q, out v); if (v < .04f || q < .08f) a = Weltfarbe(k); return Hell(a, .78f); }
+
+        // Gemalte Kulisse fuer Fluege ohne Foto. Was zu sehen ist, richtet sich nach der Welt: Luft, Meer, fester Boden, Gasriese.
+        // welt = null: Flug in der Heimatluft oder im Heimatorbit. unten = das Schiff ist dort gelandet.
+        public static Texture2D Kulisse(Art art, int spielart, CelestialBody welt, bool unten)
+        {
+            var heimat = FlightGlobals.GetHomeBody(); bool fern = welt != null && welt != heimat; unten = fern && unten && welt.hasSolidSurface;
+            string key = "kulisse" + (fern ? welt.bodyName + unten : art.ToString()) + spielart; Texture2D t; if (lager.TryGetValue(key, out t) && t != null) return t;
+            const int W = 640, Ho = 360; var p = new Color32[W * Ho]; var z = new System.Random(spielart * 97 + 13); float o = spielart * 17.3f; bool sterne = art != Art.Luft || fern;
             Color[] tief = { Hx("16346B"), Hx("0F4C81"), Hx("3A2C6E"), Hx("1E5A8C"), Hx("5A2F63"), Hx("17406F") }, warm = { Hx("F2B27A"), Hx("BFE3F2"), Hx("F28C6A"), Hx("E9D9A6"), Hx("F5A3A3"), Hx("C8E6D8") };
+            Color grund = fern ? Weltfarbe(welt) : Color.gray, luft = fern && welt.atmosphere ? Himmel(welt) : Color.black; float gh, gq, gv; Color.RGBToHSV(grund, out gh, out gq, out gv); grund = Color.HSVToRGB(gh, gq, Mathf.Clamp(gv, .42f, .8f));
+            bool dicht = fern && welt.atmosphere, gas = fern && !welt.hasSolidSurface, meer = dicht && welt.ocean; float dichte = dicht ? Mathf.Clamp01((float)welt.atmospherePressureSeaLevel / 60f) : 0;
+            // Am Himmel steht die Mutterwelt; ein Planet zeigt stattdessen die Sonne.
+            CelestialBody oben = fern && welt.referenceBody != null && welt.referenceBody != welt ? welt.referenceBody : null; bool sonne = oben == null || oben == Planetarium.fetch.Sun; Color obenF = sonne ? Hx("FFF3D0") : Weltfarbe(oben); bool obenGas = !sonne && !oben.hasSolidSurface; float obenR = sonne ? 13 : obenGas ? 78 : 34, obenX = (.2f + spielart * .11f) * W, obenY = (obenGas ? .7f : .76f) * Ho;
             for (int y = 0; y < Ho; y++) for (int x = 0; x < W; x++)
             {
                 float u = x / (float)W, v = y / (float)Ho; Color c;
-                if (art == Art.Luft)
+                if (!fern && art == Art.Luft)
                 {
                     const float see = .24f; if (v > see) { float q = (v - see) / (1 - see); c = Color.Lerp(warm[spielart], tief[spielart], Mathf.Pow(q, .55f)); float w = Mathf.PerlinNoise(u * 4 + o, v * 11 + o) * .65f + Mathf.PerlinNoise(u * 11 + o, v * 26) * .35f; c = Color.Lerp(c, Color.white, Mathf.SmoothStep(0, 1, (w - .56f) * 4) * .75f * Mathf.Clamp01(1.3f - q)); }
                     else { float q = v / see; c = Color.Lerp(tief[spielart] * .45f, Color.Lerp(tief[spielart], warm[spielart], .55f), q * q); c += Color.white * (Mathf.PerlinNoise(u * 26 + o, v * 160) > .7f ? .05f * q : 0); }
+                    c.a = 1; p[y * W + x] = c; continue;
+                }
+                float n = Mathf.PerlinNoise(u * 3 + o, v * 3 + o); c = Color.Lerp(Hx("05060D"), Hx("141A3A"), n * n * 1.1f);
+                if (fern)
+                {
+                    float px = x - obenX, py = y - obenY, d = Mathf.Sqrt(px * px + py * py);
+                    if (sonne) { c += obenF * (Mathf.Clamp01(obenR - d + .5f) + .55f * Mathf.Exp(-Mathf.Max(0, d - obenR) / 16)); }
+                    else if (d < obenR + 1) { float licht = Mathf.Clamp01(.55f - (px + py * -.6f) / obenR * .6f); Color m; if (obenGas) m = obenF * (.78f + .4f * Mathf.PerlinNoise(px * .012f + o, py * .11f + o)); else if (oben.ocean) m = Color.Lerp(Hx("2A62B8"), Color.white, Mathf.SmoothStep(0, 1, (Mathf.PerlinNoise(px * .07f + o, py * .1f) - .5f) * 4) * .7f); else m = obenF * (.8f + .4f * Mathf.PerlinNoise(px * .08f + o, py * .08f)); c = Color.Lerp(m * (.1f + licht * 1.05f), c, Mathf.Clamp01(d - obenR + .5f)); }
+                }
+                if (unten)
+                {
+                    float h = .3f + .1f * Mathf.PerlinNoise(u * 2.2f + o, 1) + .035f * Mathf.PerlinNoise(u * 9 + o, 5) + .008f * Mathf.PerlinNoise(u * 50, o); const float wasser = .33f; if (meer) h = .2f + .24f * Mathf.PerlinNoise(u * 1.7f + o, 3) + .03f * Mathf.PerlinNoise(u * 9 + o, 5) - .05f;
+                    if (dicht) { float q = Mathf.Clamp01((v - .28f) / .72f), w = Mathf.PerlinNoise(u * 3.5f + o, v * 10 + o) * .65f + Mathf.PerlinNoise(u * 10 + o, v * 24) * .35f; Color s = Color.Lerp(Color.Lerp(luft, Color.white, .28f), luft * .42f, Mathf.Pow(q, .7f)); s = Color.Lerp(s, Color.Lerp(luft, Color.white, .5f), Mathf.SmoothStep(0, 1, (w - .56f) * 4) * (.3f + .4f * dichte)); float deckt = Mathf.Lerp(.72f, .99f, Mathf.Max(dichte * 2, 1 - q)); c = Color.Lerp(c, s, Mathf.Clamp01(deckt)); }
+                    if (meer && v < wasser) { float q = v / wasser; Color s = dicht ? luft : grund; c = Color.Lerp(Hell(s, .22f), Color.Lerp(Hell(s, .5f), Color.white, .12f), q * q); if (Mathf.PerlinNoise(u * 26 + o, v * 170) > .68f) c += Color.white * (.07f * q); }
+                    if (v < h) { float q = (h - v) / h, g = Mathf.PerlinNoise(u * 14 / (.35f + q) + o, q * 26) * .5f + Mathf.PerlinNoise(u * 70, q * 70 + o) * .25f + Mathf.PerlinNoise(u * 5 + o, q * 6) * .35f; Color b = grund * (.36f + g * .72f) * (1.12f - q * .5f); if (dicht) b = Color.Lerp(b, Color.Lerp(luft, Color.white, .2f), (1 - q) * (1 - q) * (.3f + .35f * dichte)); c = b; }
                 }
                 else
                 {
-                    float n = Mathf.PerlinNoise(u * 3 + o, v * 3 + o); c = Color.Lerp(Hx("05060D"), Hx("141A3A"), n * n * 1.1f);
-                    if (fern)
+                    float px = (u - .5f - (spielart - 2.5f) * .12f) * W, py = v * Ho + 640, r = 800, d = Mathf.Sqrt(px * px + py * py), q = (r - d) / 160; Color saum = !fern ? Hx("4FA8FF") : dicht ? luft : Color.black;
+                    if (d < r)
                     {
-                        float px = (u - (.2f + spielart * .11f)) * W, py = (v - .76f) * Ho, r = 34, d = Mathf.Sqrt(px * px + py * py); if (d < r + 3) { float licht = Mathf.Clamp01(.55f - (px + py * -.6f) / r * .6f), wolke = Mathf.PerlinNoise(px * .07f + o, py * .1f); var k = Color.Lerp(Hx("2A62B8"), Color.white, Mathf.SmoothStep(0, 1, (wolke - .5f) * 4) * .7f) * (.12f + licht); c = Color.Lerp(k, c, Mathf.Clamp01(d - r + .5f)); }
-                        float rand = .3f + .1f * Mathf.PerlinNoise(u * 2.2f + o, 1) + .035f * Mathf.PerlinNoise(u * 9 + o, 5) + .008f * Mathf.PerlinNoise(u * 50, o); if (v < rand) { float q = (rand - v) / rand, g = Mathf.PerlinNoise(u * 14 / (.35f + q) + o, q * 26) * .5f + Mathf.PerlinNoise(u * 70, q * 70 + o) * .25f + Mathf.PerlinNoise(u * 5 + o, q * 6) * .35f; c = b0 * (.32f + g * .62f) * (1.12f - q * .55f); }
+                        float w = Mathf.PerlinNoise(px * .012f + o, py * .03f) * .6f + Mathf.PerlinNoise(px * .04f, py * .09f + o) * .4f, land = Mathf.PerlinNoise(px * .006f + o * 2, py * .012f);
+                        if (!fern) { c = Color.Lerp(Hx("174A8C"), Hx("2F6B3C"), Mathf.SmoothStep(0, 1, (land - .52f) * 8)); c = Color.Lerp(c, Color.white, Mathf.SmoothStep(0, 1, (w - .5f) * 4) * .85f); }
+                        else if (gas) c = grund * (.72f + .5f * Mathf.PerlinNoise(px * .004f + o + .6f * w, d * .055f + o)) + Color.white * (.07f * w);
+                        else { float f = Mathf.PerlinNoise(px * .022f + o, py * .05f + o) * .5f + Mathf.PerlinNoise(px * .09f, py * .2f) * .3f + land * .3f; c = grund * (.5f + f * .85f); if (meer) c = Color.Lerp(c, Hell(dicht ? luft : grund, .34f), Mathf.SmoothStep(0, 1, (.5f - land) * 7) * .85f); if (dicht) c = Color.Lerp(c, Color.Lerp(luft, Color.white, .55f), Mathf.SmoothStep(0, 1, (w - .52f) * 4) * (.25f + .7f * dichte)); }
+                        c *= 1.05f - q * .45f; if (!fern) c = Color.Lerp(Hx("9ED4FF"), c, Mathf.Clamp01(q * 7)); else if (dicht) c = Color.Lerp(Color.Lerp(luft, Color.white, .35f), c, Mathf.Clamp01(q * 7)); else c = Color.Lerp(Color.clear, c, Mathf.Clamp01(r - d + .5f));
                     }
-                    else
-                    {
-                        float px = (u - .5f - (spielart - 2.5f) * .12f) * W, py = v * Ho + 640, r = 800, d = Mathf.Sqrt(px * px + py * py); float q = (r - d) / 160;
-                        if (d < r) { float w = Mathf.PerlinNoise(px * .012f + o, py * .03f) * .6f + Mathf.PerlinNoise(px * .04f, py * .09f + o) * .4f, land = Mathf.PerlinNoise(px * .006f + o * 2, py * .012f); c = Color.Lerp(Hx("174A8C"), Hx("2F6B3C"), Mathf.SmoothStep(0, 1, (land - .52f) * 8)); c = Color.Lerp(c, Color.white, Mathf.SmoothStep(0, 1, (w - .5f) * 4) * .85f) * (1.05f - q * .45f); c = Color.Lerp(Hx("9ED4FF"), c, Mathf.Clamp01(q * 7)); }
-                        else c += Hx("4FA8FF") * Mathf.Exp(-(d - r) / 9) * .8f;
-                    }
+                    else if (saum != Color.black) c += saum * Mathf.Exp(-(d - r) / 9) * .8f;
                 }
                 c.a = 1; p[y * W + x] = c;
             }
-            if (art != Art.Luft) for (int i = 0; i < 260; i++) { int x = z.Next(2, W - 2), y = z.Next((int)(Ho * .3f), Ho - 2); var u = p[y * W + x]; if (u.r > 60 || u.g > 62) continue; float g = (float)z.NextDouble(); g = g * g; byte h = (byte)(70 + 185 * g); p[y * W + x] = new Color32(h, h, (byte)Mathf.Min(255, h + 18), 255); if (g > .8f) { p[y * W + x + 1] = p[y * W + x - 1] = p[(y + 1) * W + x] = p[(y - 1) * W + x] = new Color32((byte)(h / 2), (byte)(h / 2), (byte)(h / 2 + 9), 255); } }
+            // Sterne nur dort, wo der Himmel dunkel ist, und nicht auf Boden, Planet oder Mutterwelt.
+            if (sterne && !(unten && dicht && dichte > .3f)) for (int i = 0; i < 260; i++)
+            {
+                int x = z.Next(2, W - 2), y = z.Next((int)(Ho * .45f), Ho - 2); var u = p[y * W + x]; if (u.r > 48 || u.g > 48 || u.b > 80) continue; if (fern && (x - obenX) * (x - obenX) + (y - obenY) * (y - obenY) < (obenR + 3) * (obenR + 3)) continue; float kx = (x / (float)W - .5f - (spielart - 2.5f) * .12f) * W, ky = y + 640; if (!unten && kx * kx + ky * ky < 803 * 803) continue;
+                float g = (float)z.NextDouble(); g = g * g; byte h = (byte)(70 + 185 * g); p[y * W + x] = new Color32(h, h, (byte)Mathf.Min(255, h + 18), 255); if (g > .8f) p[y * W + x + 1] = p[y * W + x - 1] = p[(y + 1) * W + x] = p[(y - 1) * W + x] = new Color32((byte)(h / 2), (byte)(h / 2), (byte)(h / 2 + 9), 255);
+            }
             return lager[key] = Neu(W, Ho, p);
         }
         public static Texture2D Datei(string pfad)

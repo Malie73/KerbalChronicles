@@ -242,7 +242,7 @@ namespace KerbalChronicles
         {
             Kasten(Rand, y, B - 2 * Rand, h, 10, new Color(1, 1, 1, .03f), new Color(Pink.r, Pink.g, Pink.b, .4f)); if (wahl == null) { T(Rand + 180, y, B - 2 * Rand - 360, h, L.T(M.Ersttaten.Count > 0 ? "oldCareer" : "noPlaque"), 16, Matt, false, TextAnchor.MiddleCenter, true); return; }
             var f = wahl; float x = Rand + 14, bb = 540, bh = 303.75f; if (fotosVon != f) { fotosVon = f; fotos = M.Akte.FotosZu(f); } Texture foto = f.Bild != "" ? Malen.Datei(M.Akte.Pfad(f.Bild)) : fotos.Count > 0 ? Malen.Datei(M.Akte.Pfad(fotos[fotos.Count - 1])) : null;
-            if (foto != null) Ausschnitt(x, y + 14, bb, bh, foto); else { var kb = f.Koerper != "" ? FlightGlobals.Bodies.FirstOrDefault(q => q.bodyName == f.Koerper) : null; Bild(x, y + 14, bb, bh, Malen.Kulisse(f.Art, Mathf.Abs(f.Id.GetHashCode()) % 6, kb != null && kb.orbitDriver != null ? kb.orbitDriver.orbitColor : Color.gray)); T(x, y + 14 + bh + 9, bb, 28, L.T("noPhoto"), 11.5f, Matt, false, TextAnchor.MiddleCenter); }
+            if (foto != null) Ausschnitt(x, y + 14, bb, bh, foto); else { var kb = f.Koerper != "" ? FlightGlobals.Bodies.FirstOrDefault(q => q.bodyName == f.Koerper) : null; Bild(x, y + 14, bb, bh, Malen.Kulisse(f.Art, Mathf.Abs(f.Id.GetHashCode()) % 6, kb, f.Landungen > 0)); T(x, y + 14 + bh + 9, bb, 28, L.T("noPhoto"), 11.5f, Matt, false, TextAnchor.MiddleCenter); }
             if (fotos.Count > 1)
             {
                 int fi = Mathf.Max(0, f.Bild != "" ? fotos.IndexOf(f.Bild) : fotos.Count - 1); float fy = y + 14 + bh + 9; T(x, fy, bb, 28, L.T("photoOf", fi + 1, fotos.Count), 11.5f, Matt, false, TextAnchor.MiddleCenter);
@@ -274,11 +274,11 @@ namespace KerbalChronicles
             float rest = y + h - 14 - yy; if (rest < 44) return;
             // So viele kurze Wortwechsel, wie wirklich hineinpassen (hoechstens drei).
             var st = Stil(13.5f, false, TextAnchor.UpperLeft, true); string kopfz = f.Funk > 0 ? L.Z("transmissions", f.Funk) : L.T("fromRadio"); string txt = ""; float th = 0; int gezeigt = 0;
-            for (int q = 0; q < 3; q++)
+            for (int q = 0, bloecke = 0; q < 9 && bloecke < 3; q++)
             {
                 string key = f.Id + "#" + (spruchNr + q); List<KeyValuePair<string, string>> sp; if (!spruchCache.TryGetValue(key, out sp)) spruchCache[key] = sp = M.Spruch(f, spruchNr + q); if (sp.Count == 0) break;
-                string block = string.Join("\n", sp.Select(z => (z.Key != "" ? "<b>" + Ohne(M.Kurz(z.Key)) + ":</b> " : "") + L.T("quote", Ohne(z.Value))).ToArray()); if (txt.Contains(block)) break;
-                string neu = txt == "" ? block : txt + "\n<size=" + Mathf.RoundToInt(7 * s) + "> </size>\n" + block; float hh = st.CalcHeight(new GUIContent(neu), (b - 26) * s) / s; if (txt != "" && hh > rest - 34) break; txt = neu; th = hh; gezeigt++;
+                string block = string.Join("\n", sp.Select(z => (z.Key != "" ? "<b>" + Ohne(M.Kurz(z.Key)) + ":</b> " : "") + L.T("quote", Ohne(z.Value))).ToArray()); if (txt != "" && sp.Any(z => txt.Contains(Ohne(z.Value)))) { gezeigt++; continue; } // bei wenig Funk keinen Satz zweimal zeigen
+                string neu = txt == "" ? block : txt + "\n<size=" + Mathf.RoundToInt(7 * s) + "> </size>\n" + block; float hh = st.CalcHeight(new GUIContent(neu), (b - 26) * s) / s; if (txt != "" && hh > rest - 34) break; txt = neu; th = hh; gezeigt++; bloecke++;
             }
             if (txt == "") { Premieren(f, x, yy, b, rest); return; }
             float kh = Mathf.Min(rest, th + 34); Flaeche(x, yy, b, kh, new Color(Pink.r, Pink.g, Pink.b, .07f)); Flaeche(x, yy, 3, kh, Pink); Symbol(x + 13, yy + 7, 14, "funk", Zart); T(x + 33, yy + 5, 300, 18, kopfz, 11.5f, Matt);

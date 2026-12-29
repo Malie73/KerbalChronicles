@@ -6,5 +6,8 @@ First public release.
 
 - Timeline of all flights with zoom, plaques, photos and editable texts
 - Hall of Fame with firsts and records
-- Automatic flight recorder
+- Automatic flight recorder that collects your screenshots
+- Painted scenes for flights without screenshots, based on the world you visited
+- Window colour taken from the agency flag
+- Optional support for Final Frontier, Historian Expanded and KerbalTalk
 - English and German

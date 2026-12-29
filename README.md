@@ -6,17 +6,25 @@ You remember your first Mun landing. Do you remember who was on board? What the 
 
 **Kerbal Chronicles remembers.** It turns your save into the history of your space program: every flight on one timeline, a plaque for every mission, and a Hall of Fame for the Kerbals who got there first. All of it right inside the Space Center, one key press away.
 
-![Timeline and plaque](docs/timeline.png)
+![Kerbal Chronicles with Final Frontier, Historian Expanded and KerbalTalk](docs/full-setup.png)
+
+*An example career with all three optional mods. On its own, the mod looks like the next picture.*
 
 ## Your whole program at a glance
 
 Every flight is an arc on the timeline. Small hops stay small, distant worlds rise high, and stars mark the big moments. Scroll to zoom in on those chaotic first days, drag to travel through time, click an arc to open its plaque.
 
+![Timeline and plaque without any other mods](docs/timeline.png)
+
 ## A plaque for every mission
 
-Crew, duration, landings, experiments, and every first achieved on that flight. Take screenshots while you fly and they end up on the plaque by themselves. Pick your favourite, name the flight, give it a subtitle.
+Crew, duration, landings, experiments, and every first achieved on that flight. Name the flight, give it a subtitle, make it yours.
 
-No screenshot? The plaque paints its own scene: a sky at dusk, an orbit, or the surface of a distant moon.
+**Your screenshots find their own way.** Just press the normal KSP screenshot key while you fly. The chronicle notices each picture and hangs it on the plaque of that flight. The latest one is shown first, and you can flip through the others and pick your favourite at any time.
+
+**No screenshot? The plaque paints its own scene.** An evening sky over Kerbin, the mint green hills of Minmus, a landing under the hazy sky of Duna, or Jool looming above one of its moons. It looks at the real world you visited, so it works with planet packs too.
+
+![Painted scenes](docs/scenes.png)
 
 ## The Hall of Fame
 
@@ -44,7 +52,10 @@ The chronicle looks at your agency flag and takes on its strongest colour, from 
 Kerbal Chronicles works on its own. These mods add more to it, and without them their sections simply do not appear.
 
 - **Final Frontier (highly recommended):** real ribbons on the plaques and in the Hall of Fame, past crewed flights filled in, and a ranking of completed contracts.
+- **Historian Expanded (recommended):** puts captions and your logo on your screenshots. The chronicle picks them up like any other screenshot, so your plaques get captioned photos.
 - **KerbalTalk (not released yet):** quotes from the radio chatter of each flight.
+
+![Hall of Fame with all optional mods](docs/full-setup-hall.png)
 
 ## Installation
 
