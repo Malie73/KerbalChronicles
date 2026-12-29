@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- With KerbalTalk: uncrewed flights now show the probe that was talking as their pilot
+- Speaker names such as "Mission Control" are no longer cut off
+- Shorter label in the German radio tile
+
 ## 0.2.0
 
 First public release.

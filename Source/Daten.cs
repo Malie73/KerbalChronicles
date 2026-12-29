@@ -111,7 +111,7 @@ namespace KerbalChronicles
             m.Fluege = m.Akte.Fluege.Where(f => f.Start <= m.Jetzt && (f.StartNr == 0 || (long)f.StartNr < naechste)).ToList();
             foreach (var f in m.Fluege) { f.Funk = 0; f.Orden.Clear(); }
             m.Sicher("Final Frontier", m.LiesFF); m.Fluege = m.Fluege.OrderBy(f => f.Start).ToList();
-            m.Sicher("KerbalTalk", m.LiesFunk); m.Sicher("Ersttaten", m.LiesErsttaten); m.Sicher("Rekorde", m.BaueRekorde);
+            m.Sicher("KerbalTalk", m.LiesFunk); m.Sicher("Piloten", m.FindePiloten); m.Sicher("Ersttaten", m.LiesErsttaten); m.Sicher("Rekorde", m.BaueRekorde);
             m.Sicher("Export", m.Exportiere);
             return m;
         }
@@ -198,6 +198,15 @@ namespace KerbalChronicles
                 if (best == null) continue; best.Funk += g.Count(); List<Funkeintrag> l; if (!funkJe.TryGetValue(best, out l)) funkJe[best] = l = new List<Funkeintrag>(); l.AddRange(g);
             }
         }
+        // Unbemannter Flug ohne eingetragenen Piloten: Wer dort am meisten funkt und kein Kerbal ist, sitzt am Steuer (die Sonde).
+        void FindePiloten()
+        {
+            foreach (var p in funkJe.Where(q => q.Key.Crew.Count == 0 && q.Key.Pilot == ""))
+            {
+                var n = p.Value.Where(e => !string.IsNullOrEmpty(e.Name) && !e.Name.EndsWith(" Kerman") && !Boden.Contains(e.Name)).GroupBy(e => e.Name).OrderByDescending(g => g.Count()).FirstOrDefault(); if (n != null && n.Count() > 1) p.Key.Pilot = n.Key;
+            }
+        }
+        static readonly HashSet<string> Boden = new HashSet<string> { "Mission Control", "Bodenkontrolle", "Die Stimme", "The Voice" };
         // Spruch zur Plakette: hinterlegte Zeilen zuerst, danach kurze Wortwechsel aus dem Archiv.
         public List<KeyValuePair<string, string>> Spruch(Flug f, int nr)
         {
@@ -278,7 +287,7 @@ namespace KerbalChronicles
         public List<Ersttat> PremierenVon(Flug f) { return Ersttaten.Where(t => t.Flug == f).OrderBy(t => t.Zeit).ToList(); }
         bool Eigener(string name) { if (string.IsNullOrEmpty(name)) return false; return Fluege.Any(f => f.Pilot == name) || HighLogic.CurrentGame.CrewRoster.Crew.Any(k => k.name == name); }
         public string Titel(Flug f) { return f.Name != "" ? f.Name : L.T("flightNo", Fluege.IndexOf(f) + 1); }
-        public string Kurz(string name) { Person p; if (Akte.Personen.TryGetValue(name, out p) && p.Kurz != "") return p.Kurz; int i = name.IndexOf(' '); return i > 0 ? name.Substring(0, i) : name; }
+        public string Kurz(string name) { Person p; if (Akte.Personen.TryGetValue(name, out p) && p.Kurz != "") return p.Kurz; return name.EndsWith(" Kerman") ? name.Substring(0, name.Length - 7) : name; }
         public static string Koerpername(string b) { var k = FlightGlobals.Bodies.FirstOrDefault(x => x.bodyName == b); if (k == null) return b; string s = k.displayName ?? b; try { s = KSP.Localization.Localizer.Format("<<1>>", s); } catch { } int i = s.IndexOf('^'); return i > 0 ? s.Substring(0, i) : s; }
         static readonly Color[] Palette = { Hx("2E9BD6"), Hx("E0A030"), Hx("9A6BE0"), Hx("45B07A"), Hx("D86060"), Hx("4FB6B0"), Hx("B58A5A"), Hx("C77DBB") };
         static Color Hx(string h) { Color c; ColorUtility.TryParseHtmlString("#" + h, out c); return c; }
