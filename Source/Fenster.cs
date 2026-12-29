@@ -32,7 +32,7 @@ namespace KerbalChronicles
         static Font Schrift(string datei) { try { if (File.Exists(datei)) { var f = new Font(datei); f.hideFlags = HideFlags.HideAndDontSave; return f; } } catch (Exception e) { Debug.LogWarning("[KerbalChronicles] Schrift: " + e.Message); } return null; }
         void Knopf()
         {
-            if (knopf != null || ApplicationLauncher.Instance == null) return; Texture t = Malen.Datei(Path.Combine(Mod, "PluginData/Symbole/museum.png"));
+            if (knopf != null || ApplicationLauncher.Instance == null) return; Texture t = Malen.Datei(Path.Combine(Mod, "PluginData/Symbole/knopf.png"));
             knopf = ApplicationLauncher.Instance.AddModApplication(Oeffnen, Schliessen, null, null, null, null, ApplicationLauncher.AppScenes.SPACECENTER, t != null ? t : Texture2D.whiteTexture);
         }
         void OnDestroy() { Schliessen(); GameEvents.onGUIApplicationLauncherReady.Remove(Knopf); if (knopf != null && ApplicationLauncher.Instance != null) ApplicationLauncher.Instance.RemoveModApplication(knopf); if (leinwand != null) leinwand.Weg(); if (Instanz == this) Instanz = null; }
@@ -92,7 +92,8 @@ namespace KerbalChronicles
         void Flaeche(float x, float y, float b, float h, Color c) { var alt = GUI.color; GUI.color = c; GUI.DrawTexture(R(x, y, b, h), Texture2D.whiteTexture); GUI.color = alt; }
         void Bild(float x, float y, float b, float h, Texture t) { if (t != null) GUI.DrawTexture(R(x, y, b, h), t, ScaleMode.StretchToFill, true); }
         void Ausschnitt(float x, float y, float b, float h, Texture t) { if (t == null) return; float w = b / h, tw = t.width / (float)t.height; var u = tw > w ? new Rect((1 - w / tw) / 2, 0, w / tw, 1) : new Rect(0, (1 - tw / w) / 2, 1, tw / w); GUI.DrawTextureWithTexCoords(R(x, y, b, h), t, u); }
-        void Symbol(float x, float y, float g, string name) { Bild(x, y, g, g, Malen.Datei(Path.Combine(Mod, "PluginData/Symbole/" + name + ".png"))); }
+        // Die Symbole sind weiss gezeichnet und werden hier eingefaerbt.
+        void Symbol(float x, float y, float g, string name, Color farbe) { var alt = GUI.color; GUI.color = farbe; Bild(x, y, g, g, Malen.Datei(Path.Combine(Mod, "PluginData/Symbole/" + name + ".png"))); GUI.color = alt; }
         bool Klick(float x, float y, float b, float h) { var e = Event.current; if (e.type == EventType.MouseDown && e.button == 0 && R(x, y, b, h).Contains(e.mousePosition)) { e.Use(); return true; } return false; }
         bool Ueber(float x, float y, float b, float h) { return R(x, y, b, h).Contains(Event.current.mousePosition); }
         void Kopf(float x, float y, float g, string name) { bool unbekannt = string.IsNullOrEmpty(name); Bild(x, y, g, g, Malen.Kreis(unbekannt ? Th("6B4A60") : M.Farbe(name))); if (!unbekannt) T(x, y, g, g, M.Kurz(name).Substring(0, 1), g * .5f, Color.white, true, TextAnchor.MiddleCenter); }
@@ -115,7 +116,7 @@ namespace KerbalChronicles
         {
             hinweis = "";
             Kasten(0, 0, B, H, 12, Th("211022", .985f), Th("150B17", .985f), new Color(Pink.r, Pink.g, Pink.b, .5f));
-            Symbol(Rand, 13, 17, "museum"); T(Rand + 24, 10, 600, 24, Gesperrt(L.T("title")), 12, Th("D9A7C2"));
+            Symbol(Rand - 1, 11, 20, "museum", Zart); T(Rand + 24, 10, 600, 24, Gesperrt(L.T("title")), 12, Th("D9A7C2"));
             bool zu = Ueber(B - 50, 6, 34, 30); T(B - 50, 6, 34, 30, "×", 20, zu ? Color.white : Th("D9A7C2"), false, TextAnchor.MiddleCenter); if (Klick(B - 50, 6, 34, 30)) { Schliessen(); return; }
             for (int i = 0; i < 2; i++) { float gx = B - 112 + i * 30; bool gu = Ueber(gx, 6, 28, 30); T(gx, 6, 28, 30, i == 0 ? "−" : "+", 18, gu ? Color.white : Th("D9A7C2"), false, TextAnchor.MiddleCenter); if (gu) hinweis = i == 0 ? L.T("smaller") : L.T("larger"); if (Klick(gx, 6, 28, 30)) { Groesse(i == 0 ? -.05f : .05f); return; } }
             if (L.Sprachen.Count > 1) { bool su = Ueber(B - 150, 6, 34, 30); T(B - 150, 6, 34, 30, L.Sprache.Substring(0, 2).ToUpperInvariant(), 11.5f, su ? Color.white : Th("D9A7C2"), true, TextAnchor.MiddleCenter); if (su) hinweis = L.T("language"); if (Klick(B - 150, 6, 34, 30)) { Sprachwechsel(); return; } }
@@ -140,7 +141,7 @@ namespace KerbalChronicles
         string feld = "";
         bool Schreibt(string was) { return umbenennen && feld == was; }
         void Schreibe(string was, string text) { umbenennen = fokus = true; feld = was; neuerName = text; }
-        void Stift(float x, float y, float g, string was, string text, string tipp) { bool u = Ueber(x - 3, y - 3, g + 6, g + 6); Symbol(x, y, u ? g + 2 : g, "stift"); if (u) hinweis = tipp; if (Klick(x - 3, y - 3, g + 6, g + 6)) Schreibe(was, text); }
+        void Stift(float x, float y, float g, string was, string text, string tipp) { bool u = Ueber(x - 3, y - 3, g + 6, g + 6); Symbol(x, y, u ? g + 2 : g, "stift", Zart); if (u) hinweis = tipp; if (Klick(x - 3, y - 3, g + 6, g + 6)) Schreibe(was, text); }
         static string Sauber(string t) { return (t ?? "").Replace("{", "(").Replace("}", ")").Replace("//", "/").Replace("\n", " ").Trim(); }
         void Behalte(Flug f) { if (!M.Akte.Fluege.Contains(f)) { f.Eigen = true; M.Akte.Fluege.Add(f); } Sichern(); }
         void Sichern() { umbenennen = false; try { M.Akte.Speichern(); } catch (Exception e) { Debug.LogError("[KerbalChronicles] Speichern: " + e); } }
@@ -161,14 +162,14 @@ namespace KerbalChronicles
         {
             int crew = M.Fluege.SelectMany(f => f.Crew).Where(n => HighLogic.CurrentGame.CrewRoster.Crew.Any(q => q.name == n && q.type == ProtoCrewMember.KerbalType.Crew)).Distinct().Count(), bemannt = M.Fluege.Count(f => f.Crew.Count > 0), land = M.Fluege.Sum(f => f.Landungen);
             string erster = M.Fluege.Count > 0 ? L.T("sinceFlight", M.Titel(M.Fluege[0])) : "";
-            var k = new List<string[]> { new[] { "uhr", "", L.T("timeline"), erster, "0" }, new[] { "pokal", "", L.T("hall"), L.T("hallSub"), "1" }, new[] { "rakete", M.Fluege.Count.ToString(), L.T("flights"), L.T("crewed", bemannt), "" }, new[] { "crew", crew.ToString(), L.T("crew"), L.T("crewSub"), "" } };
+            var k = new List<string[]> { new[] { "zeitleiste", "", L.T("timeline"), erster, "0" }, new[] { "pokal", "", L.T("hall"), L.T("hallSub"), "1" }, new[] { "rakete", M.Fluege.Count.ToString(), L.T("flights"), L.T("crewed", bemannt), "" }, new[] { "crew", crew.ToString(), L.T("crew"), L.T("crewSub"), "" } };
             if (M.HatFunk) k.Add(new[] { "funk", M.FunkGesamt.ToString("N0", L.K), L.T("radio"), L.T("radioSub"), "" }); if (land > 0) k.Add(new[] { "mond", land.ToString(), L.T("landings"), L.T("landingsSub"), "" });
             float w = (B - 2 * Rand - (k.Count - 1) * 10) / k.Count, x = Rand, y = 166, h = 54;
             foreach (var i in k)
             {
                 bool tuer = i[4] != "", an = tuer && raum == int.Parse(i[4]), ueber = tuer && Ueber(x, y, w, h);
                 Kasten(x, y, w, h, 9, an ? new Color(Pink.r, Pink.g, Pink.b, .16f) : tuer ? new Color(1, 1, 1, ueber ? .1f : .055f) : Color.clear, an || ueber ? Pink : tuer ? new Color(1, 1, 1, .2f) : new Color(1, 1, 1, .07f));
-                Symbol(x + 12, y + 16, 22, i[0]); float tx = x + 43; if (i[1] != "") { T(tx, y, 90, h, i[1], 21, Creme, true); tx += Breite(i[1], 21, true) + 9; }
+                Symbol(x + 11, y + 15, 24, i[0], an ? Color.white : tuer ? Creme : Zart); float tx = x + 43; if (i[1] != "") { T(tx, y, 90, h, i[1], 21, Creme, true); tx += Breite(i[1], 21, true) + 9; }
                 T(tx, y + 9, x + w - tx - 4, 19, i[2], 13, Creme, true); T(tx, y + 27, x + w - tx - 4, 16, Kuerze(i[3], x + w - tx - 4, 11), 11, Matt); if (tuer && Klick(x, y, w, h)) raum = int.Parse(i[4]); x += w + 10;
             }
         }
@@ -191,7 +192,7 @@ namespace KerbalChronicles
             if (zieht && e.rawType == EventType.MouseUp) { zieht = false; if (!gezogen) { var f = Treffer(mx, my, ib, boden); if (f != null) Waehle(f); } }
             float ly = y + h - 6; float lx = ix; 
             foreach (var a in new[] { new KeyValuePair<Art, string>(Art.Luft, L.T("kindPlane")), new KeyValuePair<Art, string>(Art.All, L.T("kindSpace")), new KeyValuePair<Art, string>(Art.Fern, L.T("kindFar")), new KeyValuePair<Art, string>(Art.FernBemannt, L.T("kindFarCrew")) }) { Flaeche(lx, ly + 7, 18, 3, ArtFarbe(a.Key)); T(lx + 25, ly, 170, 17, a.Value, 11.5f, Th("CCBBBB")); lx += Breite(a.Value, 11.5f) + 46; }
-            Symbol(lx, ly + 2, 12, "stern"); T(lx + 17, ly, 80, 17, L.T("premiere"), 11.5f, Th("CCBBBB")); T(ix + ib - 420, ly, 420, 17, bis - von < (maxBis - minVon) * .98 ? L.T("zoomHint") : L.T("zoomStart"), 11, Th("8A6A7E"), false, TextAnchor.MiddleRight);
+            Symbol(lx, ly + 2, 12, "stern", Gold); T(lx + 17, ly, 80, 17, L.T("premiere"), 11.5f, Th("CCBBBB")); T(ix + ib - 420, ly, 420, 17, bis - von < (maxBis - minVon) * .98 ? L.T("zoomHint") : L.T("zoomStart"), 11, Th("8A6A7E"), false, TextAnchor.MiddleRight);
         }
         Flug Treffer(float mx, float my, float ib, float boden)
         {
@@ -251,7 +252,7 @@ namespace KerbalChronicles
             if (Schreibt("name")) { if (Eingabe(x, yy, b, 34, 20)) Umbenennen(f, neuerName); }
             else
             {
-                string t = Kuerze(M.Titel(f).ToUpper(L.K), b - 190, 25, true); T(x, yy, b - 180, 34, t, 25, Creme, true); float tx = x + Breite(t, 25, true) + 10; bool ue = Ueber(tx, yy + 8, 20, 20); Symbol(tx + 2, yy + 10, ue ? 17 : 15, "stift"); if (ue) hinweis = L.T("rename"); if (Klick(tx, yy + 6, 24, 24)) Schreibe("name", f.Name);
+                string t = Kuerze(M.Titel(f).ToUpper(L.K), b - 190, 25, true); T(x, yy, b - 180, 34, t, 25, Creme, true); float tx = x + Breite(t, 25, true) + 10; bool ue = Ueber(tx, yy + 8, 20, 20); Symbol(tx + 2, yy + 10, ue ? 17 : 15, "stift", Zart); if (ue) hinweis = L.T("rename"); if (Klick(tx, yy + 6, 24, 24)) Schreibe("name", f.Name);
                 if (nr > 0 && Taste(r - 66, yy + 3, 30, "‹")) Zeige(M.Fluege[nr - 1]); if (nr < M.Fluege.Count - 1 && Taste(r - 30, yy + 3, 30, "›")) Zeige(M.Fluege[nr + 1]); T(r - 160, yy + 3, 86, 28, L.T("xOfY", nr + 1, M.Fluege.Count), 11.5f, Matt, false, TextAnchor.MiddleRight);
             }
             yy += 36; string unter = Schreibt("motto") ? "" : f.Motto != "" ? f.Motto : f.Verloren ? L.T("lost") : f.Laeuft ? L.T("ongoing") : ""; if (Schreibt("motto")) { if (Eingabe(x, yy - 2, b, 22, 13)) { f.Motto = Sauber(neuerName); Behalte(f); } }
@@ -280,13 +281,13 @@ namespace KerbalChronicles
                 string neu = txt == "" ? block : txt + "\n<size=" + Mathf.RoundToInt(7 * s) + "> </size>\n" + block; float hh = st.CalcHeight(new GUIContent(neu), (b - 26) * s) / s; if (txt != "" && hh > rest - 34) break; txt = neu; th = hh; gezeigt++;
             }
             if (txt == "") { Premieren(f, x, yy, b, rest); return; }
-            float kh = Mathf.Min(rest, th + 34); Flaeche(x, yy, b, kh, new Color(Pink.r, Pink.g, Pink.b, .07f)); Flaeche(x, yy, 3, kh, Pink); Symbol(x + 13, yy + 7, 14, "funk"); T(x + 33, yy + 5, 300, 18, kopfz, 11.5f, Matt);
+            float kh = Mathf.Min(rest, th + 34); Flaeche(x, yy, b, kh, new Color(Pink.r, Pink.g, Pink.b, .07f)); Flaeche(x, yy, 3, kh, Pink); Symbol(x + 13, yy + 7, 14, "funk", Zart); T(x + 33, yy + 5, 300, 18, kopfz, 11.5f, Matt);
             if (f.Funk > 1) { bool ue = Ueber(r - 130, yy + 4, 126, 20); T(r - 130, yy + 4, 120, 20, L.T("more"), 11.5f, ue ? Color.white : Zart, false, TextAnchor.MiddleRight); if (Klick(r - 130, yy + 4, 126, 20)) spruchNr += Mathf.Max(1, gezeigt); } T(x + 14, yy + 25, b - 26, kh - 27, txt, 13.5f, Creme, false, TextAnchor.UpperLeft, true); Premieren(f, x, yy + kh + 9, b, rest - kh - 9);
         }
         void Premieren(Flug f, float x, float y, float b, float platzH)
         {
             var l = M.PremierenVon(f); int n = Mathf.Min(l.Count, (int)((platzH - 30) / 22)); if (n < 1) return; float h = 30 + n * 22; Flaeche(x, y, b, h, new Color(Gold.r, Gold.g, Gold.b, .07f)); Flaeche(x, y, 3, h, Gold);
-            T(x + 14, y + 4, b - 20, 18, L.T("firstsOnFlight"), 11.5f, Matt); for (int i = 0; i < n; i++) { Symbol(x + 14, y + 26 + i * 22, 13, "stern"); string rechts = i == n - 1 && l.Count > n ? "+" + (l.Count - n) : l[i].Wer.Count > 0 && l[i].Wer.Count < f.Crew.Count ? M.Namen(l[i].Wer) : ""; T(x + 35, y + 23 + i * 22, b - 45, 20, l[i].Titel, 13.5f, Creme); T(x + 35, y + 23 + i * 22, b - 47, 20, rechts, 12.5f, Zart, false, TextAnchor.MiddleRight); }
+            T(x + 14, y + 4, b - 20, 18, L.T("firstsOnFlight"), 11.5f, Matt); for (int i = 0; i < n; i++) { Symbol(x + 14, y + 26 + i * 22, 13, "stern", Gold); string rechts = i == n - 1 && l.Count > n ? "+" + (l.Count - n) : l[i].Wer.Count > 0 && l[i].Wer.Count < f.Crew.Count ? M.Namen(l[i].Wer) : ""; T(x + 35, y + 23 + i * 22, b - 45, 20, l[i].Titel, 13.5f, Creme); T(x + 35, y + 23 + i * 22, b - 47, 20, rechts, 12.5f, Zart, false, TextAnchor.MiddleRight); }
         }
         static string Ohne(string t) { return t.Replace("<", "‹").Replace(">", "›"); }
         void Zeige(Flug f) { Waehle(f); double sp = bis - von; if (f.Start < von || f.Bis(M.Jetzt) > bis) { von = Math.Max(minVon, Math.Min(maxBis - sp, (f.Start + f.Bis(M.Jetzt)) / 2 - sp / 2)); bis = von + sp; } }
@@ -307,7 +308,7 @@ namespace KerbalChronicles
             if (rollt) { float lh = sicht * sicht / voll; Kasten(B - Rand + 7, y + rolle.y / voll * sicht, 5, lh, 2, new Color(Pink.r, Pink.g, Pink.b, .6f), Color.clear); }
             y += sicht + 6; T(Rand, y, 400, 20, Gesperrt(L.T("records")), 13, Th("D9A7C2")); y += 24; int n = Mathf.Max(1, M.Ranglisten.Count); w = (b - (n - 1) * 11) / n; float rh = 170;
             for (int i = 0; i < M.Ranglisten.Count; i++) Rang(M.Ranglisten[i], Rand + i * (w + 11), y, w, rh); y += rh + 10;
-            if (M.Bestwerte.Count > 0) { float bh = Mathf.Min(40, H - 12 - y); Flaeche(Rand, y, b, bh, new Color(Pink.r, Pink.g, Pink.b, .07f)); Flaeche(Rand, y, 3, bh, Pink); Symbol(Rand + 14, y + bh / 2 - 9, 18, "medaille"); T(Rand + 40, y, b - 46, bh, string.Join("   ·   ", M.Bestwerte.Select(q => "<b>" + q.Replace("|", ":</b> ")).ToArray()), 12.5f, Creme); }
+            if (M.Bestwerte.Count > 0) { float bh = Mathf.Min(40, H - 12 - y); Flaeche(Rand, y, b, bh, new Color(Pink.r, Pink.g, Pink.b, .07f)); Flaeche(Rand, y, 3, bh, Pink); Symbol(Rand + 14, y + bh / 2 - 9, 18, "medaille", Gold); T(Rand + 40, y, b - 46, bh, string.Join("   ·   ", M.Bestwerte.Select(q => "<b>" + q.Replace("|", ":</b> ")).ToArray()), 12.5f, Creme); }
         }
         void Karte(Ersttat t, float x, float y, float w, float h)
         {
@@ -320,7 +321,7 @@ namespace KerbalChronicles
         }
         void Rang(Rangliste r, float x, float y, float w, float h)
         {
-            Kasten(x, y, w, h, 10, new Color(0, 0, 0, .2f), Weiss10); Symbol(x + 14, y + 11, 16, r.Symbol); T(x + 37, y + 8, w - 45, 22, r.Titel, 13.5f, Creme, true); double max = r.Werte.Max(q => q.Value); float yy = y + 38;
+            Kasten(x, y, w, h, 10, new Color(0, 0, 0, .2f), Weiss10); Symbol(x + 14, y + 11, 16, r.Symbol, Zart); T(x + 37, y + 8, w - 45, 22, r.Titel, 13.5f, Creme, true); double max = r.Werte.Max(q => q.Value); float yy = y + 38;
             foreach (var p in r.Werte) { Kopf(x + 14, yy, 20, p.Key); T(x + 41, yy, 62, 20, Kuerze(M.Kurz(p.Key), 60, 12), 12, Creme); float bb = w - 41 - 62 - 66 - 8; Kasten(x + 103, yy + 6, bb, 9, 4, new Color(1, 1, 1, .06f), Color.clear); Kasten(x + 103, yy + 6, Mathf.Max(10, bb * (float)(p.Value / max)), 9, 4, M.Farbe(p.Key), Color.clear); T(x + w - 72, yy, 60, 20, (r.Einheit != "" ? L.T(r.Einheit, p.Value.ToString(r.Komma ? "N1" : "N0", L.K)) : p.Value.ToString(r.Komma ? "N1" : "N0", L.K)), 12, Creme, true, TextAnchor.MiddleRight); yy += 25; }
         }
         void Tipp()

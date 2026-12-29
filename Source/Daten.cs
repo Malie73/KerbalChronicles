@@ -258,7 +258,7 @@ namespace KerbalChronicles
             Ranglisten.Add(Rang("fluege", L.T("recFlights"), "", false, leute.Select(w => Paar(w, Fluege.Count(f => f.Crew.Contains(w))))));
             Ranglisten.Add(Rang("uhr", L.T("recHours"), "unitHours", true, leute.Select(w => Paar(w, Fluege.Where(f => f.Crew.Contains(w)).Sum(f => f.Dauer(Jetzt)) / 3600))));
             if (HatFF) Ranglisten.Add(Rang("auftrag", L.T("recContracts"), "", false, leute.Select(w => Paar(w, ff.Count(e => e.Wer == w && e.Code == "C+")))));
-            else Ranglisten.Add(Rang("auftrag", L.T("recWorlds"), "", false, leute.Select(w => Paar(w, Fluege.Where(f => f.Crew.Contains(w) && f.Koerper != "").Select(f => f.Koerper).Distinct().Count()))));
+            else Ranglisten.Add(Rang("mond", L.T("recWorlds"), "", false, leute.Select(w => Paar(w, Fluege.Where(f => f.Crew.Contains(w) && f.Koerper != "").Select(f => f.Koerper).Distinct().Count()))));
             if (HatFunk) Ranglisten.Add(Rang("funk", L.T("recWords"), "", false, funk.Where(e => Eigener(e.Name)).GroupBy(e => e.Name).Select(g => Paar(g.Key, g.Sum(e => e.Text.Split(new[] { ' ', '\n', '\t', '\r' }, StringSplitOptions.RemoveEmptyEntries).Length)))));
             Ranglisten.RemoveAll(r => r.Werte.Count == 0);
             var lang = Fluege.OrderByDescending(f => f.Dauer(Jetzt)).FirstOrDefault(); if (lang != null) { string d = Dauertext(lang.Dauer(Jetzt)); if (lang.Laeuft) d = L.T("stillGoing", d); if (lang.Pilot != "") d = L.T("withPilot", d, Kurz(lang.Pilot)); Bestwerte.Add(L.T("bestLongest") + "|" + Titel(lang) + ", " + d); }

@@ -1,4 +1,4 @@
-Noto Sans and Noto Color Emoji (source of the icons)
+Noto Sans
 Copyright 2010-2020 Google LLC and the Noto project authors
 https://github.com/notofonts
 

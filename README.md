@@ -22,7 +22,10 @@ Existing careers start with the firsts KSP already tracks. Older crewed flights 
 
 ## Optional mods
 
-**Final Frontier** adds ribbons to the plaques, fills in past crewed flights and counts completed contracts. It is not required: without it, those sections simply do not appear.
+Kerbal Chronicles works on its own. These mods add more to it, and without them their sections simply do not appear.
+
+- **Final Frontier (highly recommended):** real ribbons on the plaques and in the Hall of Fame, past crewed flights filled in, and a ranking of completed contracts.
+- **KerbalTalk (not released yet):** quotes from the radio chatter of each flight.
 
 ## Installation
 
@@ -41,15 +44,15 @@ Copy `Localization/en-us.cfg`, rename the inner node to your language code (for 
 
 ## Building
 
-Set `KSP_DIR` to a KSP 1.12.5 installation and run `bash build.sh` (needs Mono's `mcs`). `bash package.sh` creates the release ZIP.
+Set `KSP_DIR` to a KSP 1.12.5 installation and run `bash build.sh` (needs Mono's `mcs`). `bash package.sh` creates the release ZIP. The icons are drawn by `art/icons.py`.
 Comments in the source code are in German.
 
 ## Credits
 
 - Inspired by *Agency Heritage* for KSP2 Redux. No code or assets were taken from it.
 - Made by Missinger, with AI assistance.
-- Icons rendered from Noto Color Emoji, text set in Noto Sans, both under the SIL Open Font License 1.1 (text in `PluginData/LICENSE-Noto-OFL.txt`).
+- Text set in Noto Sans, SIL Open Font License 1.1 (see `PluginData/LICENSE-Noto-OFL.txt`).
 
 ## License
 
-MIT, see `LICENSE`. The bundled font and icons keep their own license, see Credits.
+MIT, see `LICENSE`. The bundled font keeps its own license, see Credits.
