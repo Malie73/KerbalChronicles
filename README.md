@@ -48,9 +48,21 @@ Kerbal Chronicles works on its own. These mods add more to it, and without them 
 
 ## Installation
 
-Copy `GameData/KerbalChronicles` into your KSP `GameData` folder. Tested on KSP 1.12.5 and KSP Retooled 1.13.
+Copy `GameData/KerbalChronicles` into your KSP `GameData` folder.
 
 Open it in the Space Center with the toolbar button or **Alt + M**.
+
+## Tested on
+
+| System | KSP version | Status |
+|---|---|---|
+| Linux, native | 1.12.5 | works |
+| Linux, Windows version via Proton | 1.12.5 | works |
+| Linux, Windows version via Proton | KSP Retooled 1.13 | works |
+| Windows | any | **not tested**, no Windows machine around here |
+| macOS | any | **not tested** |
+
+It should run on Windows, since the Windows version works via Proton. If you try it there, please let me know how it goes.
 
 ## Your data
 
