@@ -2,23 +2,42 @@
 
 *Every flight is a chapter. Every Kerbal has a story.*
 
-A chronicle of your space program, right inside the Space Center: a timeline of every flight, a plaque for each mission, and a Hall of Fame for your firsts and records.
+You remember your first Mun landing. Do you remember who was on board? What the ship was called? Which day it was?
+
+**Kerbal Chronicles remembers.** It turns your save into the history of your space program: every flight on one timeline, a plaque for every mission, and a Hall of Fame for the Kerbals who got there first. All of it right inside the Space Center, one key press away.
 
 ![Timeline and plaque](docs/timeline.png)
 
+## Your whole program at a glance
+
+Every flight is an arc on the timeline. Small hops stay small, distant worlds rise high, and stars mark the big moments. Scroll to zoom in on those chaotic first days, drag to travel through time, click an arc to open its plaque.
+
+## A plaque for every mission
+
+Crew, duration, landings, experiments, and every first achieved on that flight. Take screenshots while you fly and they end up on the plaque by themselves. Pick your favourite, name the flight, give it a subtitle.
+
+No screenshot? The plaque paints its own scene: a sky at dusk, an orbit, or the surface of a distant moon.
+
+## The Hall of Fame
+
+Who was first in space? Who planted the first flag on Minmus? Who has the most flight hours? It is all on the wall, and new firsts glow gold on your next visit.
+
 ![Hall of Fame](docs/hall-of-fame.png)
 
-## Features
+## It wears your colours
 
-- **Timeline:** every flight is an arc. Click it to open its plaque, scroll to zoom, drag to move.
-- **Plaques:** photo, crew, duration, landings, experiments. Name the flight, give it a subtitle, pick your favourite screenshot.
-- **Hall of Fame:** who was first in space, on the Mun, or to plant a flag, plus flight counts and hours. New firsts glow gold on your next visit.
-- **Your program, your words:** edit the chapter title and slogan in the window.
-- **Your colours:** the window takes its colour from your agency flag.
-- **English and German**, switchable in the window. More languages only need a text file.
+The chronicle looks at your agency flag and takes on its strongest colour, from the banner down to the smallest icon. Fly a blue flag and you get a blue chronicle. Your program, your look.
 
-New flights are recorded automatically, including the screenshots you take while flying them.
-Existing careers start with the firsts KSP already tracks. Older crewed flights are filled in if Final Frontier is installed.
+![Colours taken from the agency flag](docs/colours.png)
+
+## And also
+
+- **It writes itself.** New flights are recorded automatically. You just fly.
+- **It understands reverts.** Reverted launches do not clutter your history.
+- **It works with running careers.** The firsts KSP has already tracked are there from the start.
+- **It leaves your save alone.** The chronicle is stored separately, your save file is never changed.
+- **It speaks English and German,** switchable in the window. Another language only needs a text file.
+- **It fits your screen.** Resize the window with one click.
 
 ## Optional mods
 
